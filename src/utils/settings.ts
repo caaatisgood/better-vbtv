@@ -6,8 +6,10 @@ import {
   DEFAULT_SEEK_LARGE,
   TOAST_FONT_SIZE_KEY,
   DEFAULT_TOAST_FONT_SIZE,
+  QUALITY_KEY,
 } from "../constants";
 import ext from "./browser";
+import { parseDefaultQuality, type DefaultQuality } from "./quality";
 
 export const SEEK_MIN = 1;
 export const SEEK_MAX = 600;
@@ -63,4 +65,13 @@ export function clampFont(value: unknown, fallback: number): number {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return fallback;
   return Math.min(TOAST_FONT_MAX, Math.max(TOAST_FONT_MIN, Math.round(n)));
+}
+
+export async function getDefaultQuality(): Promise<DefaultQuality> {
+  const result = await ext.storage.local.get([QUALITY_KEY]);
+  return parseDefaultQuality(result[QUALITY_KEY]);
+}
+
+export async function setDefaultQuality(quality: DefaultQuality): Promise<void> {
+  await ext.storage.local.set({ [QUALITY_KEY]: quality });
 }

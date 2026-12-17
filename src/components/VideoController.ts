@@ -13,6 +13,7 @@ import {
 import { getEntry, recordView, savePosition } from "../utils/history";
 import { parseJwMediaId, fetchJwMeta, formatTime } from "../utils/videoMeta";
 import ext from "../utils/browser";
+import { mountQualityMenu, type QualityMenuHandle } from "./QualityMenu";
 
 interface PlayerShortcuts {
   seek(seconds: number): void;
@@ -54,6 +55,7 @@ export class VideoController implements PlayerShortcuts {
   private seekedListener: (() => void) | null = null;
   private pauseListener: (() => void) | null = null;
   private beforeUnloadListener: (() => void) | null = null;
+  private qualityMenu: QualityMenuHandle | null = null;
 
   constructor({
     selector,
@@ -64,6 +66,9 @@ export class VideoController implements PlayerShortcuts {
     this.watchSeekIntervals()
     this.setupShortcuts()
     this.setupWatchTracking()
+    this.qualityMenu = mountQualityMenu(
+      () => this.video?.closest<HTMLElement>('.video-js') ?? null,
+    )
   }
 
   private async loadSeekIntervals(): Promise<void> {
@@ -179,6 +184,11 @@ export class VideoController implements PlayerShortcuts {
         // Audio track
         case 'a':
           this.cycleAudioTrack();
+          break;
+
+        // Stream quality menu
+        case 'q':
+          this.qualityMenu?.toggle();
           break;
 
         default:
@@ -423,6 +433,9 @@ export class VideoController implements PlayerShortcuts {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.setActionHandler('stop', null);
     }
+
+    this.qualityMenu?.destroy();
+    this.qualityMenu = null;
 
     // Reset video reference
     this.video = null;

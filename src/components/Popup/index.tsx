@@ -22,7 +22,15 @@ import {
   clampFont,
   TOAST_FONT_MIN,
   TOAST_FONT_MAX,
+  getDefaultQuality,
+  setDefaultQuality,
 } from '../../utils/settings';
+import {
+  DEFAULT_QUALITIES,
+  parseDefaultQuality,
+  qualityLabel,
+  type DefaultQuality,
+} from '../../utils/quality';
 import { getHistory, removeEntry, clearHistory, type HistoryEntry } from '../../utils/history';
 import { formatTime, formatAgo } from '../../utils/videoMeta';
 import { log } from '../../utils/logger';
@@ -40,6 +48,7 @@ const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: 'space k', label: 'Play / pause' },
   { keys: 'f', label: 'Toggle fullscreen' },
   { keys: 'a', label: 'Cycle audio track' },
+  { keys: 'q', label: 'Open quality menu' },
   { keys: '< >', label: 'Slow down / speed up' },
   { keys: '↑ ↓', label: 'Volume up / down' },
   { keys: ', .', label: 'Frame step (paused)' },
@@ -51,6 +60,7 @@ const Popup = () => {
   const [small, setSmall] = createSignal(DEFAULT_SEEK_SMALL);
   const [large, setLarge] = createSignal(DEFAULT_SEEK_LARGE);
   const [fontSize, setFontSize] = createSignal(DEFAULT_TOAST_FONT_SIZE);
+  const [quality, setQuality] = createSignal<DefaultQuality>('auto');
   const [history, setHistory] = createSignal<HistoryEntry[]>([]);
 
   // Scroll affordance: fade hints show only when more rows exist that direction.
@@ -77,6 +87,7 @@ const Popup = () => {
     setSmall(iv.small);
     setLarge(iv.large);
     setFontSize(await getToastFontSize());
+    setQuality(await getDefaultQuality());
     setHistory(await getHistory());
 
     // Reflect changes made elsewhere (e.g. the "s" hotkey on the page).
@@ -133,6 +144,12 @@ const Popup = () => {
     const size = clampFont(next, DEFAULT_TOAST_FONT_SIZE);
     setFontSize(size);
     await setToastFontSize(size);
+  };
+
+  const commitQuality = async (value: string) => {
+    const quality = parseDefaultQuality(value);
+    setQuality(quality);
+    await setDefaultQuality(quality);
   };
 
   const openVideo = (entry: HistoryEntry) => {
@@ -195,38 +212,38 @@ const Popup = () => {
             class={styles.historyWrap}
             classList={{ [styles.showTop]: canScrollUp(), [styles.showBottom]: canScrollDown() }}
           >
-          <div class={styles.history} ref={scrollEl} onScroll={updateScrollHints}>
-            <For each={history()}>
-              {(entry) => (
-                <div class={styles.historyRow} onClick={() => openVideo(entry)} title={entry.title}>
-                  <div class={styles.thumb}>
-                    <Show when={entry.thumbnail} fallback={<span class={styles.thumbFallback}>🏐</span>}>
-                      <img src={entry.thumbnail} alt="" loading="lazy" />
-                    </Show>
-                    {/* The bar leaks the runtime (elapsed time over fraction filled),
+            <div class={styles.history} ref={scrollEl} onScroll={updateScrollHints}>
+              <For each={history()}>
+                {(entry) => (
+                  <div class={styles.historyRow} onClick={() => openVideo(entry)} title={entry.title}>
+                    <div class={styles.thumb}>
+                      <Show when={entry.thumbnail} fallback={<span class={styles.thumbFallback}>🏐</span>}>
+                        <img src={entry.thumbnail} alt="" loading="lazy" />
+                      </Show>
+                      {/* The bar leaks the runtime (elapsed time over fraction filled),
                         so spoiler-free mode drops it and the sub line says "Watched"
                         instead — elapsed time only, same as the page thumbnails. */}
-                    <Show when={!isEnabled() && progressPct(entry) > 0}>
-                      <span class={styles.progress} style={{ width: `${progressPct(entry)}%` }} />
-                    </Show>
+                      <Show when={!isEnabled() && progressPct(entry) > 0}>
+                        <span class={styles.progress} style={{ width: `${progressPct(entry)}%` }} />
+                      </Show>
+                    </div>
+                    <div class={styles.historyMeta}>
+                      <span class={styles.historyTitle}>{entry.title}</span>
+                      <span class={styles.historySub}>
+                        {isEnabled() ? 'Watched ' : ''}{formatTime(entry.positionSec)} · {formatAgo(entry.updatedAt)}
+                      </span>
+                    </div>
+                    <button
+                      class={styles.remove}
+                      title="Remove"
+                      onClick={(e) => handleRemove(e, entry.id)}
+                    >
+                      &times;
+                    </button>
                   </div>
-                  <div class={styles.historyMeta}>
-                    <span class={styles.historyTitle}>{entry.title}</span>
-                    <span class={styles.historySub}>
-                      {isEnabled() ? 'Watched ' : ''}{formatTime(entry.positionSec)} · {formatAgo(entry.updatedAt)}
-                    </span>
-                  </div>
-                  <button
-                    class={styles.remove}
-                    title="Remove"
-                    onClick={(e) => handleRemove(e, entry.id)}
-                  >
-                    ×
-                  </button>
-                </div>
-              )}
-            </For>
-          </div>
+                )}
+              </For>
+            </div>
           </div>
         </Show>
       </div>
@@ -246,6 +263,23 @@ const Popup = () => {
               </div>
             )}
           </For>
+        </div>
+      </div>
+
+      <hr class={styles.divider} />
+
+      <div class={styles.section}>
+        <p class={styles.sectionTitle}>Default stream quality</p>
+        <div class={styles.field}>
+          <label for="quality">Quality</label>
+          <select
+            id="quality"
+            onChange={(e) => commitQuality(e.currentTarget.value)}
+          >
+            <For each={DEFAULT_QUALITIES}>
+              {(opt) => <option value={opt} selected={opt === quality()}>{qualityLabel(opt)}</option>}
+            </For>
+          </select>
         </div>
       </div>
 

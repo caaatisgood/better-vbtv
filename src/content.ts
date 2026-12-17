@@ -16,8 +16,14 @@ import { toast } from './utils/toast';
 import { getNoSpoiler, setNoSpoiler } from './utils/settings';
 import { ThumbnailProgress } from './utils/thumbnailProgress';
 import ext from './utils/browser';
+import { startQualityBridge } from './utils/qualityBridge';
 
 log("🏐🏐🏐")
+
+// Stream-quality lock. Started on every VBTV page: the main-world script it
+// injects has to be present before the player builds its quality levels, and
+// SPA navigation to /player does not reload the page.
+startQualityBridge();
 
 mountToast(TOAST_ID);
 const shortcutsOverlay = mountShortcutsOverlay(SHORTCUTS_OVERLAY_ID);

@@ -18,6 +18,9 @@ export const DEFAULT_SEEK_LARGE = 10
 export const TOAST_FONT_SIZE_KEY = 'TOAST_FONT_SIZE'
 export const DEFAULT_TOAST_FONT_SIZE = 12
 
+// Default stream quality
+export const QUALITY_KEY = 'STREAM_QUALITY'
+
 // Watch history + resume
 export const WATCH_HISTORY_KEY = 'WATCH_HISTORY'
 // Min continuous playtime (seconds) before a video is recorded to history.
