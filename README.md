@@ -27,6 +27,7 @@ Active on the `/player` page:
 | `K` / `Space` | Play / pause |
 | `f` | Toggle fullscreen |
 | `a` | Cycle audio track |
+| `q` | Open the stream quality menu (also the gear button in the player bar) |
 | `s` | Toggle spoiler-free mode |
 | `?` | Toggle shortcuts overlay |
 | `Esc` | Close overlay |

@@ -65,7 +65,7 @@ export function mountShortcutsOverlay(rootId: string): ShortcutsOverlayHandle {
             <div class={styles.header}>
               <span class={styles.title}>Keyboard shortcuts</span>
               <button class={styles.close} onClick={hide} aria-label="Close">
-                ×
+                &times;
               </button>
             </div>
             <div class={styles.grid}>
@@ -87,6 +87,7 @@ export function mountShortcutsOverlay(rootId: string): ShortcutsOverlayHandle {
                 <Row keys={<><Kbd k="<" /><Kbd k=">" /></>} label="Slow down / speed up" />
                 <Row keys={<Kbd k="f" />} label="Toggle fullscreen" />
                 <Row keys={<Kbd k="a" />} label="Cycle audio track" />
+                <Row keys={<Kbd k="q" />} label="Open quality menu" />
               </div>
               <div class={styles.group}>
                 <div class={styles.groupTitle}>Volume</div>
